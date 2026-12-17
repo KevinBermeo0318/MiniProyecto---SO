@@ -1,0 +1,61 @@
+name: stress-lab
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: stress_postgres
+    environment:
+      POSTGRES_DB: stresslab
+      POSTGRES_USER: stress
+      POSTGRES_PASSWORD: stress
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    restart: unless-stopped
+    shm_size: 256mb
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: stress_pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@stress.local
+      PGADMIN_DEFAULT_PASSWORD: stress
+    ports:
+      - "5050:80"
+    depends_on:
+      - postgres
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    restart: unless-stopped
+
+  jupyter:
+    image: quay.io/jupyter/pytorch-notebook:latest
+    container_name: stress_jupyter
+    ports:
+      - "8888:8888"
+    environment:
+      JUPYTER_TOKEN: stress
+      JUPYTER_ENABLE_LAB: "yes"
+    volumes:
+      - ./notebooks:/home/jovyan/work
+    restart: unless-stopped
+
+  stress_app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: stress_next
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgresql://stress:stress@postgres:5432/stresslab
+      APP_URL: http://localhost:3000
+    depends_on:
+      - postgres
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  pgadmin_data:
