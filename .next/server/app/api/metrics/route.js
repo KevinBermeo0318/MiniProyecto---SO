@@ -1,0 +1,24 @@
+"use strict";(()=>{var e={};e.id=996,e.ids=[996],e.modules={399:e=>{e.exports=require("next/dist/compiled/next-server/app-page.runtime.prod.js")},517:e=>{e.exports=require("next/dist/compiled/next-server/app-route.runtime.prod.js")},2973:(e,t,r)=>{r.r(t),r.d(t,{originalPathname:()=>h,patchFetch:()=>v,requestAsyncStorage:()=>E,routeModule:()=>d,serverHooks:()=>w,staticGenerationAsyncStorage:()=>g});var a={};r.r(a),r.d(a,{GET:()=>p,dynamic:()=>u,runtime:()=>l});var s=r(9303),i=r(8716),n=r(670),o=r(1103),c=r(6393);let u="force-dynamic",l="nodejs",y=process.cpuUsage(),m=process.hrtime.bigint();async function p(){let e=0,t=0,r=0;try{let a=await o.d.query(`
+      SELECT count(*) FILTER (WHERE state = 'active') AS active,
+             count(*) FILTER (WHERE state = 'idle') AS idle,
+             count(*) FILTER (WHERE wait_event_type = 'Lock') AS lock_wait
+      FROM pg_stat_activity
+      WHERE datname = current_database()
+    `);e=Number(a.rows[0].active),t=Number(a.rows[0].idle),r=Number(a.rows[0].lock_wait)}catch{}let a=Number(process.hrtime.bigint()-m)/1e3,s=process.cpuUsage(y),i=a>0?Math.min(100,(s.user+s.system)/a*100):0,n=process.memoryUsage();return Response.json({nodeCpuPercent:Number(i.toFixed(2)),nodeMemoryMb:Number((n.rss/1024/1024).toFixed(2)),dbActive:e,dbIdle:t,dbLockWait:r,jobs:(0,c.Ly)()})}let d=new s.AppRouteRouteModule({definition:{kind:i.x.APP_ROUTE,page:"/api/metrics/route",pathname:"/api/metrics",filename:"route",bundlePath:"app/api/metrics/route"},resolvedPagePath:"C:\\Users\\yitre\\OneDrive\\Escritorio\\Sistemas operativos\\Mini Proyecto\\app\\api\\metrics\\route.ts",nextConfigOutput:"standalone",userland:a}),{requestAsyncStorage:E,staticGenerationAsyncStorage:g,serverHooks:w}=d,h="/api/metrics/route";function v(){return(0,n.patchFetch)({serverHooks:w,staticGenerationAsyncStorage:g})}},1103:(e,t,r)=>{r.d(t,{d:()=>s});let a=require("pg"),s=globalThis.stressPool??new a.Pool({connectionString:process.env.DATABASE_URL,max:30,idleTimeoutMillis:3e4})},6393:(e,t,r)=>{r.d(t,{EM:()=>c,LC:()=>o,Ly:()=>n});var a=r(1103);let s=globalThis.stressJobs??{};globalThis.stressJobs=s;let i=e=>new Promise(t=>setTimeout(t,e));function n(){let e={};for(let t of["http","query","insert","lock"]){let r=s[t];e[t]={running:r?.running??!1,startedAt:r?.startedAt??null,requests:r?.requests??0,errors:r?.errors??0,active:r?.active??0}}return e}function o(e){s[e]?.stop(),s[e]&&(s[e].running=!1)}async function c(e,t,r,n){if(s[e]?.running)return s[e];let o=!1,c={running:!0,startedAt:Date.now(),requests:0,errors:0,active:0,stop:()=>{o=!0}};s[e]=c;let u=Date.now()+1e3*r,l=process.env.APP_URL??"http://localhost:3000";return(async()=>{let r=async e=>{for(;!o&&Date.now()<u;)await e()};"http"===e&&await Promise.all(Array.from({length:t},async()=>{c.active++,await r(async()=>{try{let e=await fetch(`${l}/api/ping?nonce=${Math.random()}`);await e.text(),!e.ok&&c.errors++}catch{c.errors++}c.requests++}),c.active--})),"query"===e&&await Promise.all(Array.from({length:t},async()=>{c.active++,await r(async()=>{try{await a.d.query(`
+              SELECT s.category,
+                     COUNT(*) AS items,
+                     SUM(s.quantity) AS quantity,
+                     AVG(s.price) AS average_price
+              FROM stress_items s
+              JOIN stress_items j ON j.category = s.category
+              WHERE s.quantity > ($1::int)
+              GROUP BY s.category
+              ORDER BY quantity DESC
+            `,[Math.floor(1e3*Math.random())])}catch{c.errors++}c.requests++}),c.active--})),"insert"===e&&await Promise.all(Array.from({length:t},async(e,t)=>{c.active++,await r(async()=>{let e=await a.d.connect();try{await e.query("BEGIN"),await e.query(`
+              INSERT INTO stress_items (name, category, quantity, price)
+              SELECT 'batch-' || $1::text || '-' || g,
+                     CASE g % 5 WHEN 0 THEN 'batch-a' ELSE 'batch-b' END,
+                     (random() * 1000)::integer,
+                     (random() * 500)::numeric(12,2)
+              FROM generate_series(1, $2::integer) AS g
+            `,[`${t}-${Date.now()}`,n]),await e.query("COMMIT")}catch{await e.query("ROLLBACK").catch(()=>void 0),c.errors++}finally{e.release()}c.requests++}),c.active--})),"lock"===e&&await Promise.all(Array.from({length:t},async(e,t)=>{c.active++,await r(async()=>{let e=await a.d.connect();try{await e.query("BEGIN"),await e.query("SELECT id FROM stress_items WHERE id = 1 FOR UPDATE"),await i(250),await e.query("UPDATE stress_items SET updated_at = NOW() WHERE id = 1"),await e.query("COMMIT")}catch{await e.query("ROLLBACK").catch(()=>void 0),c.errors++}finally{e.release()}c.requests++}),c.active--})),c.running=!1})(),setTimeout(()=>{o=!0},1e3*r),c}},9303:(e,t,r)=>{e.exports=r(517)}};var t=require("../../../webpack-runtime.js");t.C(e);var r=e=>t(t.s=e),a=t.X(0,[948],()=>r(2973));module.exports=a})();
